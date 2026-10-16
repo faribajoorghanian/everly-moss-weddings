@@ -1,0 +1,33 @@
+.intro {
+  background: var(--warm-white);
+}
+
+.intro__inner {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1.9rem;
+  max-width: 860px;
+}
+
+.intro__title {
+  max-width: 15ch;
+}
+
+.intro__copy {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 62ch;
+}
+
+.intro__copy p {
+  color: var(--ink-soft);
+  font-size: 1.08rem;
+  line-height: 1.9;
+}
+
+@media (max-width: 640px) {
+  .intro__copy p {
+    font-size: 1.02rem;
+  }
+}

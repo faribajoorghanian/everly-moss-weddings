@@ -1,0 +1,153 @@
+.mp {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mp__preview {
+  width: min(320px, 100%);
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--admin-panel);
+  display: grid;
+  place-items: center;
+}
+
+.mp__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mp__placeholder {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--admin-muted);
+}
+
+.mp__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.mp__clear {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--admin-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mp__clear:hover {
+  color: var(--admin-danger);
+}
+
+.mp__tabs {
+  display: flex;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--admin-line);
+  padding-bottom: 0.6rem;
+}
+
+.mp__tab {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.9rem;
+  border-radius: 99px;
+  color: var(--admin-muted);
+  border: 1px solid transparent;
+}
+
+.mp__tab.is-active {
+  background: var(--forest);
+  color: var(--ivory);
+}
+
+.mp__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.8rem;
+  max-height: 46vh;
+  overflow: auto;
+  padding-right: 0.2rem;
+}
+
+.mp__cell {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--admin-panel);
+  text-align: left;
+  padding: 0;
+}
+
+.mp__cell.is-selected {
+  border-color: var(--forest);
+}
+
+.mp__cell-img {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mp__cell-img img,
+.mp__cell > img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.mp__cell span {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.72rem;
+  color: var(--admin-muted);
+}
+
+.mp__cell-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(252, 250, 245, 0.92);
+  color: var(--admin-danger);
+  font-size: 1rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.mp__upload,
+.mp__url {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+
+.mp__url {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.mp__error {
+  font-size: 0.82rem;
+  color: var(--admin-danger);
+}
+
+@media (max-width: 560px) {
+  .mp__url {
+    grid-template-columns: 1fr;
+  }
+}

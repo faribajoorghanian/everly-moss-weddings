@@ -1,0 +1,32 @@
+.final-cta {
+  background: var(--forest);
+  padding-block: clamp(6.5rem, 13vw, 11rem);
+  color: var(--ivory-soft);
+}
+
+.final-cta__inner {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1.9rem;
+}
+
+.final-cta__title {
+  color: var(--ivory);
+  max-width: 16ch;
+}
+
+.final-cta__text {
+  max-width: 44ch;
+  line-height: 1.85;
+}
+
+.final-cta .btn {
+  margin-top: 1.2rem;
+}
+
+.final-cta__note {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: rgba(168, 181, 160, 0.85);
+}
