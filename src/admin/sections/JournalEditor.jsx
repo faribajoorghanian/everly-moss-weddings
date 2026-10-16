@@ -5,13 +5,19 @@ import {
   SaveBar,
   TextField,
   TextArea,
-  Toggle,
   ConfirmDialog,
   EmptyState,
   StatusBadge,
   ToastStack,
 } from "../ui";
 import { useDraft, useToasts } from "../hooks";
+import useNow from "../../hooks/useNow";
+import {
+  postState,
+  toDateTimeLocal,
+  fromDateTimeLocal,
+  formatSchedule,
+} from "../../content/scheduling";
 import MediaPicker from "../MediaPicker";
 
 const blankPost = () => ({
@@ -21,6 +27,7 @@ const blankPost = () => ({
   date: "",
   sortDate: new Date().toISOString().slice(0, 10),
   status: "draft",
+  publishAt: "",
   excerpt: "",
   content: "",
   image: "",
@@ -45,6 +52,7 @@ export default function JournalEditor({ onSaved }) {
   const [confirmId, setConfirmId] = useState(null);
   const [editingId, setEditing] = useState(null);
 
+  const now = useNow();
   const posts = content.journal.posts;
   const sorted = posts.slice().sort((a, b) => String(b.sortDate ?? "").localeCompare(String(a.sortDate ?? "")));
 
@@ -98,7 +106,7 @@ export default function JournalEditor({ onSaved }) {
 
       <SectionCard
         title="Posts"
-        description="Drafts stay private; published posts appear on the website, newest first. Add, delete and publish apply immediately."
+        description="Drafts stay private; published posts appear at once, scheduled posts go live at their time. Lists are newest first."
         actions={
           <button
             type="button"
@@ -121,6 +129,7 @@ export default function JournalEditor({ onSaved }) {
         ) : (
           <div className="a-list">
             {sorted.map((post) => {
+              const state = postState(post, now);
               return (
                 <div className="a-row" key={post.id}>
                   {post.image ? (
@@ -135,17 +144,25 @@ export default function JournalEditor({ onSaved }) {
                     </p>
                   </div>
                   <div className="a-row__actions">
-                    <StatusBadge published={post.status === "published"} />
+                    <StatusBadge
+                      state={state}
+                      time={state === "scheduled" ? formatSchedule(post.publishAt) : ""}
+                    />
                     <button
                       type="button"
                       className="btn btn--ghost btn--sm"
                       onClick={() =>
-                        updateItem("journal", "posts", post.id, {
-                          status: post.status === "published" ? "draft" : "published",
-                        })
+                        updateItem(
+                          "journal",
+                          "posts",
+                          post.id,
+                          state === "published"
+                            ? { status: "draft", publishAt: "" }
+                            : { status: "published", publishAt: "" }
+                        )
                       }
                     >
-                      {post.status === "published" ? "Unpublish" : "Publish"}
+                      {state === "published" ? "Unpublish" : "Publish now"}
                     </button>
                     <button
                       type="button"
@@ -209,11 +226,13 @@ function PostEditor({ id, onClose, onSaved }) {
   if (!post) return null;
 
   const tagsValue = Array.isArray(draft.tags) ? draft.tags.join(", ") : draft.tags ?? "";
+  const scheduleMissing = draft.status === "scheduled" && !draft.publishAt;
 
   const save = () => {
     const { id: _ignored, tags, ...fields } = draft;
     updateItem("journal", "posts", id, {
       ...fields,
+      publishAt: draft.status === "scheduled" ? draft.publishAt : "",
       tags: String(tags ?? "")
         .split(",")
         .map((t) => t.trim())
@@ -230,18 +249,51 @@ function PostEditor({ id, onClose, onSaved }) {
         <div className="a-editor__head">
           <h3>Edit post</h3>
           <div className="a-editor__head-status">
-            <StatusBadge published={draft.status === "published"} />
+            <StatusBadge
+              state={draft.status}
+              time={draft.status === "scheduled" ? formatSchedule(draft.publishAt) : ""}
+            />
             <button type="button" className="mp__close" onClick={onClose} aria-label="Close">
               ×
             </button>
           </div>
         </div>
 
-        <Toggle
-          label="Status"
-          checked={draft.status === "published"}
-          onChange={(on) => setField("status", on ? "published" : "draft")}
-        />
+        <div className="a-field">
+          <span className="a-field__label">Publishing</span>
+          <div className="a-segmented" role="group" aria-label="Publishing status">
+            {[
+              { id: "draft", label: "Draft" },
+              { id: "published", label: "Publish now" },
+              { id: "scheduled", label: "Schedule" },
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`a-segmented__btn ${draft.status === opt.id ? "is-active" : ""}`}
+                aria-pressed={draft.status === opt.id}
+                onClick={() => setField("status", opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {draft.status === "scheduled" ? (
+            <label className="a-field a-field--sub">
+              <span className="a-field__label">Publish at (your local time)</span>
+              <input
+                className="a-input"
+                type="datetime-local"
+                value={toDateTimeLocal(draft.publishAt)}
+                onChange={(e) => setField("publishAt", fromDateTimeLocal(e.target.value))}
+              />
+              <span className="a-field__hint">
+                The post appears on the website once this time passes.
+              </span>
+            </label>
+          ) : null}
+        </div>
 
         <div className="a-form-grid a-form-grid--wide">
           <TextField
@@ -306,12 +358,23 @@ function PostEditor({ id, onClose, onSaved }) {
         </div>
 
         <div className="a-editor__foot">
-          <span className="a-field__hint">{dirty ? "Unsaved changes" : "All changes saved"}</span>
+          <span className="a-field__hint">
+            {scheduleMissing
+              ? "Choose a publish date and time."
+              : dirty
+                ? "Unsaved changes"
+                : "All changes saved"}
+          </span>
           <div className="a-savebar__actions">
             <button type="button" className="btn btn--ghost" onClick={reset} disabled={!dirty}>
               Cancel
             </button>
-            <button type="button" className="btn btn--solid" disabled={!dirty} onClick={save}>
+            <button
+              type="button"
+              className="btn btn--solid"
+              disabled={!dirty || scheduleMissing}
+              onClick={save}
+            >
               Save Post
             </button>
           </div>

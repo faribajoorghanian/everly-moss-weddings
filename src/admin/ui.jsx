@@ -1,4 +1,5 @@
 /** Shared admin UI primitives (components only — hooks live in hooks.js). */
+import { BADGE_LABELS } from "../content/scheduling";
 
 export function Field({ label, hint, children }) {
   return (
@@ -113,10 +114,12 @@ export function ReorderButtons({ onUp, onDown, upDisabled, downDisabled }) {
   );
 }
 
-export function StatusBadge({ published }) {
+export function StatusBadge({ state, published, time }) {
+  const resolved = state ?? (published ? "published" : "draft");
   return (
-    <span className={`a-badge ${published ? "a-badge--on" : "a-badge--off"}`}>
-      {published ? "Published" : "Draft"}
+    <span className={`a-badge a-badge--${resolved}`}>
+      {BADGE_LABELS[resolved] ?? resolved}
+      {resolved === "scheduled" && time ? ` · ${time}` : ""}
     </span>
   );
 }

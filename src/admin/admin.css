@@ -399,14 +399,58 @@
   border-radius: 99px;
 }
 
-.a-badge--on {
+.a-badge--published {
   background: rgba(168, 181, 160, 0.28);
   color: #4c6155;
 }
 
-.a-badge--off {
+.a-badge--draft {
   background: rgba(38, 59, 50, 0.08);
   color: var(--admin-muted);
+}
+
+.a-badge--scheduled {
+  background: rgba(216, 200, 174, 0.45);
+  color: #7a6438;
+}
+
+/* segmented control (publishing status) ----------------------------------- */
+
+.a-segmented {
+  display: inline-flex;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--warm-white);
+}
+
+.a-segmented__btn {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.5rem 0.95rem;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--admin-line);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+
+.a-segmented__btn:last-child {
+  border-right: 0;
+}
+
+.a-segmented__btn.is-active {
+  background: var(--forest);
+  color: var(--warm-white);
+}
+
+.a-segmented__btn:hover:not(.is-active) {
+  background: rgba(38, 59, 50, 0.06);
+}
+
+.a-field--sub {
+  margin-top: 0.7rem;
 }
 
 /* editor blocks (expanded rows) ------------------------------------------- */

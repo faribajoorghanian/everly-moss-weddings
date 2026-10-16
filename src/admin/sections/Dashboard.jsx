@@ -1,13 +1,12 @@
 import { useContent } from "../../content/context";
 import { SectionCard } from "../ui";
+import { isPostLive } from "../../content/scheduling";
 
 /** Overview: content stats and quick links. */
 export default function Dashboard({ go }) {
   const { content } = useContent();
 
-  const publishedPosts = content.journal.posts.filter(
-    (p) => p.status === "published"
-  ).length;
+  const publishedPosts = content.journal.posts.filter((p) => isPostLive(p)).length;
 
   const stats = [
     { number: content.services.items.length, label: "Services" },

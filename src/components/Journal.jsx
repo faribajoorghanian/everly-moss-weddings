@@ -3,19 +3,22 @@ import richText from "../content/richText";
 import Reveal from "./Reveal";
 import RevealImage from "./RevealImage";
 import ArrowLink from "./ArrowLink";
+import useNow from "../hooks/useNow";
+import { isPostLive } from "../content/scheduling";
 import "./Journal.css";
 
-/** Published posts first, newest (by sortDate) at the top. */
-function publishedPosts(posts) {
+/** Live posts (published, or scheduled and past their time), newest first. */
+function livePosts(posts, now) {
   return posts
-    .filter((post) => post.status === "published")
+    .filter((post) => isPostLive(post, now))
     .slice()
     .sort((a, b) => String(b.sortDate ?? "").localeCompare(String(a.sortDate ?? "")));
 }
 
 export default function Journal() {
   const { journal } = useContent().content;
-  const posts = publishedPosts(journal.posts);
+  const now = useNow();
+  const posts = livePosts(journal.posts, now);
 
   return (
     <section className="journal section" id="journal" aria-labelledby="journal-title">

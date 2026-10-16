@@ -18,6 +18,10 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
   media library, and export/import JSON backup with reset-to-defaults.
 - Minimal History-API router (`src/router/usePath.js`) serving the public site
   and `/admin`.
+- Scheduled Journal publishing: each post can be a draft, published immediately,
+  or scheduled for a future time. A shared helper (`src/content/scheduling.js`)
+  resolves visibility, and a minute ticker (`src/hooks/useNow.js`) flips a post
+  live without a reload. Scheduled instants are stored UTC-normalized.
 
 ### Fixed
 - Journal publish/unpublish threw `ReferenceError: updateItem is not defined`
